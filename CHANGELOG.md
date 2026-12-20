@@ -2,6 +2,13 @@
 
 All notable changes to ESP Pinout Explorer are documented here.
 
+## 0.6.1
+
+### Changed
+
+- Updated Vue to 3.5.48, Vuetify to 4.4.1, Pinia to 4.1.1, and Lucide for Vue to 1.94.0.
+- Updated Vite, its Vue plugin, Vitest, jsdom, and vue-tsc. Kept TypeScript at 6.0.3.
+
 ## 0.6.0
 
 ### Added
