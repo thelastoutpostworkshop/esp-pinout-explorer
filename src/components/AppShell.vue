@@ -58,8 +58,7 @@
       <div class="app-shell__sidebar">
         <ExplorerSidebar :show-profile-controls="false" />
       </div>
-      <MakerToolsPage v-if="store.activeView === 'makerTools'" />
-      <AboutPage v-else-if="store.activeView === 'about'" />
+      <AboutPage v-if="store.activeView === 'about'" />
       <SocPinoutView v-else />
     </div>
   </v-main>
@@ -76,7 +75,6 @@ import { useSocStore } from '@/stores/socStore';
 import packageJson from '../../package.json';
 
 const AboutPage = defineAsyncComponent(() => import('@/components/AboutPage.vue'));
-const MakerToolsPage = defineAsyncComponent(() => import('@/components/MakerToolsPage.vue'));
 
 const mobileDrawerOpen = ref(false);
 const store = useSocStore();

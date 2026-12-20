@@ -5,7 +5,6 @@ import AppShell from '@/components/AppShell.vue';
 import BoardSvg from '@/components/BoardSvg.vue';
 import ChipSvg from '@/components/ChipSvg.vue';
 import ExplorerSidebar from '@/components/ExplorerSidebar.vue';
-import MakerToolsPage from '@/components/MakerToolsPage.vue';
 import PinInfoDrawer from '@/components/PinInfoDrawer.vue';
 import PinSearch from '@/components/PinSearch.vue';
 import ProfileInfoDrawer from '@/components/ProfileInfoDrawer.vue';
@@ -959,7 +958,7 @@ describe('ExplorerSidebar', () => {
     expect(wrapper.text()).toContain('ESP32-P4-EYE');
   });
 
-  it('shows resource links and opens maker tools', async () => {
+  it('shows resource links and opens About in the explorer', async () => {
     const store = useSocStore();
     const wrapper = mount(ExplorerSidebar, {
       global: {
@@ -972,10 +971,32 @@ describe('ExplorerSidebar', () => {
     expect(wrapper.find('a[href="https://buymeacoffee.com/thelastoutpostworkshop"]').exists()).toBe(true);
     expect(wrapper.find('a[href="https://github.com/thelastoutpostworkshop/ESPSocsExplorer"]').exists()).toBe(true);
 
-    await findButton(wrapper, 'Maker Tools').trigger('click');
+    await findButton(wrapper, 'About').trigger('click');
 
-    expect(store.activeView).toBe('makerTools');
+    expect(store.activeView).toBe('about');
     expect(wrapper.emitted('changed')).toHaveLength(1);
+  });
+
+  it('links to Maker Tools in a new tab without changing the selected pin', async () => {
+    const store = useSocStore();
+    const pinId = store.selectedPins[0].id;
+    store.selectPin(pinId);
+    const wrapper = mount(ExplorerSidebar, {
+      global: {
+        stubs: sidebarStubs,
+      },
+    });
+
+    const link = wrapper.get('a[href="https://thelastoutpostworkshop.github.io/makertools/"]');
+    expect(link.text()).toBe('Maker Tools');
+    expect(link.attributes('target')).toBe('_blank');
+    expect(link.attributes('rel')).toContain('noreferrer');
+
+    await link.trigger('click');
+
+    expect(store.activeView).toBe('pinout');
+    expect(store.selectedPinId).toBe(pinId);
+    expect(wrapper.emitted('changed')).toBeUndefined();
   });
 
   it('emits changed when a quick filter is selected', async () => {
@@ -998,38 +1019,6 @@ describe('ExplorerSidebar', () => {
 
     expect(store.searchQuery).toBe('type:io');
     expect(wrapper.emitted('changed')).toHaveLength(1);
-  });
-});
-
-describe('MakerToolsPage', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia());
-  });
-
-  it('renders maker tool cards and can return to the pinout', async () => {
-    const store = useSocStore();
-    store.showMakerTools();
-
-    const wrapper = mount(MakerToolsPage);
-
-    expect(wrapper.text()).toContain('Maker Tools');
-    expect(wrapper.text()).toContain('ESPConnect');
-    expect(wrapper.text()).toContain('ESP Board Vault');
-    expect(wrapper.text()).toContain('ESP32 Partition Builder');
-    expect(wrapper.text()).toContain('GPIOViewer');
-    expect(wrapper.find('a[href="https://thelastoutpostworkshop.github.io/ESPConnect/"]').exists()).toBe(true);
-    expect(wrapper.find('a[href="https://github.com/thelastoutpostworkshop/ESPConnect"]').exists()).toBe(true);
-    const cards = wrapper.findAll('.maker-tools-page__card');
-    expect(cards).toHaveLength(7);
-    expect(wrapper.findAll('.maker-tools-page__thumbnail img')).toHaveLength(7);
-
-    const espImageServer = cards.find((card) => card.get('h2').text() === 'ESPImageServer');
-    expect(espImageServer?.get('.maker-tools-page__thumbnail').attributes('href')).toBe('https://youtu.be/4_eT38NmxBw');
-    expect(espImageServer?.get('.maker-tools-page__source').attributes('href')).toBe('https://github.com/thelastoutpostworkshop/ESPImageServer');
-
-    await findButton(wrapper, 'Back to pinout').trigger('click');
-
-    expect(store.activeView).toBe('pinout');
   });
 });
 
@@ -1161,9 +1150,6 @@ const appShellStubs = {
     props: ['showProfileControls'],
     template:
       '<nav><button class="app-shell-test-sidebar-change" type="button" @click="$emit(\'changed\')">Sidebar changed</button></nav>',
-  },
-  MakerToolsPage: {
-    template: '<main />',
   },
   ProfileNavigator: {
     template: '<div />',

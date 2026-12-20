@@ -24,16 +24,6 @@
         <Compass :size="16" aria-hidden="true" />
         <span>About</span>
       </button>
-
-      <button
-        class="resources-section__item resources-section__item--button"
-        :class="{ 'resources-section__item--active': store.activeView === 'makerTools' }"
-        type="button"
-        @click="openMakerTools"
-      >
-        <Wrench :size="16" aria-hidden="true" />
-        <span>Maker Tools</span>
-      </button>
     </nav>
   </section>
 </template>
@@ -69,12 +59,12 @@ const resourceLinks = [
     href: 'https://github.com/thelastoutpostworkshop/ESPSocsExplorer',
     icon: LifeBuoy,
   },
+  {
+    label: 'Maker Tools',
+    href: 'https://thelastoutpostworkshop.github.io/makertools/',
+    icon: Wrench,
+  },
 ] as const;
-
-function openMakerTools() {
-  store.showMakerTools();
-  emit('changed');
-}
 
 function openAbout() {
   store.showAbout();

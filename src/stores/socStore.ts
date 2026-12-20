@@ -30,7 +30,7 @@ export interface ModuleMarkingOption {
   searchText: string;
 }
 
-type WorkspaceView = 'pinout' | 'makerTools' | 'about';
+type WorkspaceView = 'pinout' | 'about';
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/[_/+-]/g, ' ');
@@ -203,12 +203,6 @@ export const useSocStore = defineStore('soc', () => {
     activeView.value = 'pinout';
   }
 
-  function showMakerTools() {
-    selectedPinId.value = null;
-    profileInfoOpen.value = false;
-    activeView.value = 'makerTools';
-  }
-
   function showAbout() {
     selectedPinId.value = null;
     profileInfoOpen.value = false;
@@ -252,7 +246,6 @@ export const useSocStore = defineStore('soc', () => {
     openProfileInfo,
     closeProfileInfo,
     showPinout,
-    showMakerTools,
     showAbout,
     setSearchQuery,
     countPinsForQuery,
